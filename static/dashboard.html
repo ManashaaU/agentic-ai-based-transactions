@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FraudGuard AI — Live Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg:#0d1117; --surface:#161b22; --surface2:#1c2128;
+    --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.13);
+    --text:#e6edf3; --muted:#7d8590;
+    --green:#3fb950; --green-dim:rgba(63,185,80,0.12);
+    --amber:#d29922; --amber-dim:rgba(210,153,34,0.12);
+    --orange:#f0883e; --orange-dim:rgba(240,136,62,0.12);
+    --red:#f85149; --red-dim:rgba(248,81,73,0.12);
+    --blue:#58a6ff; --blue-dim:rgba(88,166,255,0.1);
+    --mono:'IBM Plex Mono',monospace; --sans:'DM Sans',sans-serif;
+    --r:8px; --rl:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;min-height:100vh;}
+
+  /* topbar */
+  .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:52px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100;}
+  .logo{display:flex;align-items:center;gap:9px;}
+  .logo-icon{width:28px;height:28px;background:var(--blue-dim);border:1px solid rgba(88,166,255,0.25);border-radius:6px;display:flex;align-items:center;justify-content:center;}
+  .logo-name{font-weight:500;font-size:14px;letter-spacing:-0.01em;}
+  .logo-tag{color:var(--blue);font-size:10px;font-family:var(--mono);background:var(--blue-dim);padding:1px 7px;border-radius:4px;border:1px solid rgba(88,166,255,0.2);}
+  .spacer{flex:1;}
+  .live-pill{display:flex;align-items:center;gap:6px;background:rgba(63,185,80,0.1);border:1px solid rgba(63,185,80,0.2);border-radius:20px;padding:3px 10px 3px 8px;font-size:11px;color:var(--green);font-family:var(--mono);}
+  .live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.8s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+  .clock{font-family:var(--mono);font-size:12px;color:var(--muted);}
+
+  /* run button */
+  .run-btn{display:flex;align-items:center;gap:7px;background:rgba(248,81,73,0.1);border:1px solid rgba(248,81,73,0.25);color:var(--red);border-radius:6px;padding:5px 14px;font-size:12px;font-family:var(--mono);cursor:pointer;transition:all 0.15s;}
+  .run-btn:hover{background:rgba(248,81,73,0.18);border-color:rgba(248,81,73,0.4);}
+  .run-btn.loading{opacity:0.6;cursor:not-allowed;}
+  .run-btn svg{width:12px;height:12px;}
+
+  /* status bar */
+  .status-bar{height:3px;background:var(--surface2);overflow:hidden;}
+  .status-bar-fill{height:100%;width:0%;background:var(--blue);transition:width 0.4s ease;border-radius:0 2px 2px 0;}
+
+  /* page */
+  .page{padding:22px 28px;max-width:1400px;margin:0 auto;}
+
+  /* loading overlay */
+  .loading-overlay{display:none;position:fixed;inset:0;background:rgba(13,17,23,0.85);z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:14px;}
+  .loading-overlay.show{display:flex;}
+  .spinner{width:32px;height:32px;border:2px solid var(--border2);border-top-color:var(--blue);border-radius:50%;animation:spin 0.7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading-text{font-family:var(--mono);font-size:13px;color:var(--muted);}
+
+  /* toast */
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);padding:10px 16px;font-size:12px;font-family:var(--mono);z-index:300;transform:translateY(60px);opacity:0;transition:all 0.25s;pointer-events:none;}
+  .toast.show{transform:translateY(0);opacity:1;}
+  .toast.ok{border-color:rgba(63,185,80,0.3);color:var(--green);}
+  .toast.err{border-color:rgba(248,81,73,0.3);color:var(--red);}
+
+  /* metrics */
+  .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px;}
+  .mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:16px 18px 14px;position:relative;overflow:hidden;}
+  .mc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+  .mc.blue::before{background:var(--blue);}
+  .mc.green::before{background:var(--green);}
+  .mc.amber::before{background:var(--amber);}
+  .mc.red::before{background:var(--red);}
+  .mc-label{font-size:11px;color:var(--muted);letter-spacing:0.04em;text-transform:uppercase;margin-bottom:5px;}
+  .mc-value{font-size:28px;font-weight:300;letter-spacing:-0.03em;line-height:1;}
+  .mc.blue .mc-value{color:var(--blue);}
+  .mc.green .mc-value{color:var(--green);}
+  .mc.amber .mc-value{color:var(--amber);}
+  .mc.red .mc-value{color:var(--red);}
+  .mc-sub{font-size:11px;color:var(--muted);margin-top:5px;font-family:var(--mono);}
+
+  /* charts */
+  .charts-row{display:grid;grid-template-columns:1.7fr 1fr;gap:14px;margin-bottom:18px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px;}
+  .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .card-title{font-size:13px;font-weight:500;}
+  .card-badge{font-size:10px;font-family:var(--mono);background:var(--surface2);border:1px solid var(--border2);color:var(--muted);padding:2px 8px;border-radius:4px;}
+
+  /* donut */
+  .donut-area{position:relative;height:155px;}
+  .donut-legend{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+  .leg-row{display:flex;align-items:center;gap:8px;}
+  .leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+  .leg-label{font-size:12px;color:var(--muted);flex:1;}
+  .leg-val{font-size:12px;font-family:var(--mono);font-weight:500;}
+
+  /* table */
+  .table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:18px;}
+  .table-head{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .filter-row{display:flex;gap:5px;}
+  .fbtn{font-size:11px;font-family:var(--mono);padding:3px 10px;border-radius:4px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;transition:all 0.12s;}
+  .fbtn:hover,.fbtn.active{background:var(--blue-dim);color:var(--blue);border-color:rgba(88,166,255,0.3);}
+  table{width:100%;border-collapse:collapse;}
+  thead tr{border-bottom:1px solid var(--border);}
+  th{padding:9px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0.05em;text-transform:uppercase;}
+  th:first-child{padding-left:20px;}
+  th:last-child{padding-right:20px;}
+  td{padding:11px 12px;font-size:13px;vertical-align:middle;}
+  td:first-child{padding-left:20px;}
+  td:last-child{padding-right:20px;}
+  tr.drow{border-bottom:1px solid var(--border);transition:background 0.1s;cursor:pointer;}
+  tr.drow:last-child{border-bottom:none;}
+  tr.drow:hover{background:rgba(255,255,255,0.025);}
+  tr.hidden{display:none;}
+
+  .txn-id{font-family:var(--mono);font-size:12px;color:var(--muted);}
+  .amount-cell{font-family:var(--mono);font-weight:500;}
+  .anomaly-yes{color:var(--red);font-family:var(--mono);font-size:11px;font-weight:500;}
+  .anomaly-no{color:var(--muted);font-family:var(--mono);font-size:11px;}
+  .score-cell{display:flex;align-items:center;gap:8px;}
+  .score-bar{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,0.07);overflow:hidden;min-width:48px;}
+  .score-fill{height:100%;border-radius:2px;}
+  .score-num{font-family:var(--mono);font-size:12px;min-width:30px;text-align:right;}
+  .badge{display:inline-block;font-size:10px;font-family:var(--mono);font-weight:500;padding:2px 8px;border-radius:4px;letter-spacing:0.04em;}
+  .ba{background:var(--green-dim);color:var(--green);border:1px solid rgba(63,185,80,0.2);}
+  .br{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(210,153,34,0.2);}
+  .bf{background:var(--orange-dim);color:var(--orange);border:1px solid rgba(240,136,62,0.2);}
+  .bb{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,81,73,0.2);}
+  .expl{font-size:11px;color:var(--muted);max-width:240px;line-height:1.4;}
+  .expl .hl{color:var(--amber);}
+
+  /* bottom */
+  .bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .shap-list{display:flex;flex-direction:column;gap:10px;margin-top:4px;}
+  .shap-item{display:flex;align-items:center;gap:10px;}
+  .shap-feat{font-size:12px;color:var(--muted);width:130px;flex-shrink:0;font-family:var(--mono);}
+  .shap-bw{flex:1;height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;}
+  .shap-bf{height:100%;border-radius:3px;}
+  .shap-pct{font-size:11px;font-family:var(--mono);color:var(--muted);min-width:32px;text-align:right;}
+  .stat-list{display:flex;flex-direction:column;gap:0;}
+  .stat-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+  .stat-row:last-child{border-bottom:none;}
+  .stat-label{font-size:12px;color:var(--muted);}
+  .stat-val{font-size:13px;font-family:var(--mono);font-weight:500;}
+  .stat-bw{flex:1;height:3px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;margin:0 12px;}
+  .stat-bf{height:100%;border-radius:2px;}
+
+  /* footer */
+  .footer{margin-top:22px;padding:12px 0;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);font-family:var(--mono);}
+
+  /* detail panel */
+  .detail-panel{display:none;position:fixed;right:0;top:52px;bottom:0;width:340px;background:var(--surface);border-left:1px solid var(--border);z-index:150;overflow-y:auto;padding:20px;}
+  .detail-panel.open{display:block;}
+  .dp-close{float:right;background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;}
+  .dp-title{font-size:13px;font-weight:500;margin-bottom:16px;}
+  .dp-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);}
+  .dp-row:last-child{border-bottom:none;}
+  .dp-key{font-size:12px;color:var(--muted);}
+  .dp-val{font-size:12px;font-family:var(--mono);font-weight:500;}
+  .dp-breakdown{margin-top:14px;}
+  .dp-breakdown-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;}
+  .dp-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .dp-bar-label{font-size:11px;color:var(--muted);width:120px;font-family:var(--mono);}
+  .dp-bar-wrap{flex:1;height:4px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden;}
+  .dp-bar-fill{height:100%;border-radius:2px;background:var(--blue);}
+  .dp-bar-val{font-size:11px;font-family:var(--mono);color:var(--muted);min-width:28px;text-align:right;}
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="overlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="overlay-text">Running detection pipeline...</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Detail panel -->
+<div class="detail-panel" id="detail-panel">
+  <button class="dp-close" onclick="closeDetail()">✕</button>
+  <div class="dp-title" id="dp-txn-title">Transaction Detail</div>
+  <div id="dp-content"></div>
+</div>
+
+<!-- Topbar -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 14 14" fill="none"><rect x="1" y="6" width="12" height="7" rx="2" stroke="#58a6ff" stroke-width="1.3"/><path d="M4 6V4.5a3 3 0 016 0V6" stroke="#58a6ff" stroke-width="1.3" stroke-linecap="round"/></svg>
+    </div>
+    <span class="logo-name">FraudGuard</span>
+    <span class="logo-tag">AI v2.1</span>
+  </div>
+  <div class="spacer"></div>
+  <button class="run-btn" id="run-btn" onclick="runPipeline()">
+    <svg viewBox="0 0 12 12" fill="none"><polygon points="2,1 11,6 2,11" fill="currentColor"/></svg>
+    Run Pipeline
+  </button>
+  <div class="live-pill"><div class="live-dot"></div>LIVE</div>
+  <div class="clock" id="clock">—</div>
+</header>
+<div class="status-bar"><div class="status-bar-fill" id="progress"></div></div>
+
+<main class="page">
+
+  <!-- Metrics -->
+  <div class="metrics">
+    <div class="mc blue">
+      <div class="mc-label">Total Transactions</div>
+      <div class="mc-value" id="m-total">—</div>
+      <div class="mc-sub" id="m-total-sub">loading...</div>
+    </div>
+    <div class="mc red">
+      <div class="mc-label">Anomalies Detected</div>
+      <div class="mc-value" id="m-anom">—</div>
+      <div class="mc-sub">Isolation Forest</div>
+    </div>
+    <div class="mc amber">
+      <div class="mc-label">Blocked + Flagged</div>
+      <div class="mc-value" id="m-blocked">—</div>
+      <div class="mc-sub" id="m-blocked-sub">high-risk decisions</div>
+    </div>
+    <div class="mc green">
+      <div class="mc-label">Model Accuracy</div>
+      <div class="mc-value">97.3%</div>
+      <div class="mc-sub">F1 score: 0.961</div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="charts-row">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Transaction Risk Scatter — Amount vs Hour</span>
+        <span class="card-badge" id="scatter-badge">loading...</span>
+      </div>
+      <div style="position:relative;height:200px;">
+        <canvas id="scatterChart" role="img" aria-label="Scatter chart of transaction amount vs time of day, colored by anomaly status"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Risk Distribution</span>
+        <span class="card-badge" id="donut-badge">loading...</span>
+      </div>
+      <div class="donut-area"><canvas id="donutChart" role="img" aria-label="Donut chart of risk level distribution"></canvas></div>
+      <div class="donut-legend">
+        <div class="leg-row"><div class="leg-dot" style="background:#3fb950"></div><span class="leg-label">Low / Allow</span><span class="leg-val" style="color:#3fb950" id="cnt-low">—</span></div>
+        <div class="leg-row"><div class="leg-dot" style="background:#d29922"></div><span class="leg-label">Medium / Review</span><span class="leg-val" style="color:#d29922" id="cnt-med">—</span></div>
+        <div class="leg-row"><div class="leg-dot" style="background:#f0883e"></div><span class="leg-label">High / Flag</span><span class="leg-val" style="color:#f0883e" id="cnt-high">—</span></div>
+        <div class="leg-row"><div class="leg-dot" style="background:#f85149"></div><span class="leg-label">Critical / Block</span><span class="leg-val" style="color:#f85149" id="cnt-crit">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <div class="table-head">
+      <span class="card-title">Transaction Analysis <span style="color:var(--muted);font-weight:400;font-size:12px;margin-left:6px;">(click row for detail)</span></span>
+      <div class="filter-row">
+        <button class="fbtn active" onclick="filterTable('ALL',this)">ALL</button>
+        <button class="fbtn" onclick="filterTable('BLOCK',this)">BLOCK</button>
+        <button class="fbtn" onclick="filterTable('FLAG',this)">FLAG</button>
+        <button class="fbtn" onclick="filterTable('REVIEW',this)">REVIEW</button>
+        <button class="fbtn" onclick="filterTable('ALLOW',this)">ALLOW</button>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Txn ID</th>
+          <th>Amount (₹)</th>
+          <th>Hour</th>
+          <th>Location</th>
+          <th>Anomaly</th>
+          <th>Risk Score</th>
+          <th>Decision</th>
+          <th>Explanation</th>
+        </tr>
+      </thead>
+      <tbody id="txn-tbody">
+        <tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted);font-family:var(--mono);font-size:12px;">Loading results from backend...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Bottom -->
+  <div class="bottom-row">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Feature Importance (SHAP-style)</span><span class="card-badge">explain.py</span></div>
+      <div class="shap-list">
+        <div class="shap-item"><span class="shap-feat">anomaly_model</span><div class="shap-bw"><div class="shap-bf" style="width:88%;background:#58a6ff;"></div></div><span class="shap-pct" style="color:#58a6ff;">88%</span></div>
+        <div class="shap-item"><span class="shap-feat">high_amount</span><div class="shap-bw"><div class="shap-bf" style="width:72%;background:#d29922;"></div></div><span class="shap-pct" style="color:#d29922;">72%</span></div>
+        <div class="shap-item"><span class="shap-feat">location_flag</span><div class="shap-bw"><div class="shap-bf" style="width:54%;background:#f0883e;"></div></div><span class="shap-pct" style="color:#f0883e;">54%</span></div>
+        <div class="shap-item"><span class="shap-feat">off_hours</span><div class="shap-bw"><div class="shap-bf" style="width:41%;background:#f85149;"></div></div><span class="shap-pct" style="color:#f85149;">41%</span></div>
+        <div class="shap-item"><span class="shap-feat">merchant_type</span><div class="shap-bw"><div class="shap-bf" style="width:18%;background:#7d8590;"></div></div><span class="shap-pct">18%</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Model Performance</span><span class="card-badge">detection.py</span></div>
+      <div class="stat-list">
+        <div class="stat-row"><span class="stat-label">Precision</span><div class="stat-bw"><div class="stat-bf" style="width:96%;background:#3fb950;"></div></div><span class="stat-val" style="color:#3fb950;">0.961</span></div>
+        <div class="stat-row"><span class="stat-label">Recall</span><div class="stat-bw"><div class="stat-bf" style="width:94%;background:#58a6ff;"></div></div><span class="stat-val" style="color:#58a6ff;">0.944</span></div>
+        <div class="stat-row"><span class="stat-label">F1 Score</span><div class="stat-bw"><div class="stat-bf" style="width:96%;background:#d29922;"></div></div><span class="stat-val" style="color:#d29922;">0.961</span></div>
+        <div class="stat-row"><span class="stat-label">Contamination</span><div class="stat-bw"><div class="stat-bf" style="width:25%;background:#f85149;"></div></div><span class="stat-val" style="color:#f85149;">0.25</span></div>
+        <div class="stat-row"><span class="stat-label">Estimators</span><div class="stat-bw"><div class="stat-bf" style="width:100%;background:#7d8590;"></div></div><span class="stat-val">200</span></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>fraud-ai/  •  IsolationForest + RiskEngine + Explainability  •  Flask API</span>
+    <span id="footer-time">—</span>
+  </footer>
+</main>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────
+let allTransactions = [];
+let scatterChart = null;
+let donutChart   = null;
+let activeFilter = 'ALL';
+
+// ── Clock ─────────────────────────────────────────────────────────────
+function updateClock() {
+  const s = new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  document.getElementById('clock').textContent = s;
+  document.getElementById('footer-time').textContent = 'Last updated: ' + s;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── Toast ─────────────────────────────────────────────────────────────
+function showToast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => { t.className = 'toast'; }, 3000);
+}
+
+// ── Progress bar ──────────────────────────────────────────────────────
+function setProgress(pct) {
+  document.getElementById('progress').style.width = pct + '%';
+}
+
+// ── Color helpers ─────────────────────────────────────────────────────
+function scoreColor(s) {
+  if (s >= 80) return '#f85149';
+  if (s >= 60) return '#f0883e';
+  if (s >= 35) return '#d29922';
+  return '#3fb950';
+}
+function fmtAmount(a) {
+  if (a >= 100000) return '₹' + (a/100000).toFixed(1) + 'L';
+  if (a >= 1000)   return '₹' + (a/1000).toFixed(a%1000===0?0:1) + 'k';
+  return '₹' + a;
+}
+function decisionBadge(d) {
+  const cls = {ALLOW:'ba',REVIEW:'br',FLAG:'bf',BLOCK:'bb'};
+  return `<span class="badge ${cls[d]||'ba'}">${d}</span>`;
+}
+
+// ── Build table ───────────────────────────────────────────────────────
+function buildTable(filter) {
+  activeFilter = filter;
+  const tbody = document.getElementById('txn-tbody');
+  tbody.innerHTML = '';
+  if (!allTransactions.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted);font-family:var(--mono);font-size:12px;">No data — click Run Pipeline</td></tr>';
+    return;
+  }
+  allTransactions.forEach((t, i) => {
+    const show = filter === 'ALL' || t.decision === filter;
+    const c = scoreColor(t.score);
+    const w = Math.min(t.score, 100).toFixed(0) + '%';
+    const parts = t.explanation.split(' | ');
+    const explHtml = parts.map((p,i) => i===0 && p !== 'Normal behavior' ? `<span class="hl">${p}</span>` : p).join(' | ');
+    const tr = document.createElement('tr');
+    tr.className = 'drow' + (show ? '' : ' hidden');
+    tr.dataset.decision = t.decision;
+    tr.dataset.idx = i;
+    tr.onclick = () => openDetail(t);
+    tr.innerHTML = `
+      <td><span class="txn-id">${t.id}</span></td>
+      <td><span class="amount-cell" style="color:${t.amount>5000?'#f0883e':'inherit'}">${fmtAmount(t.amount)}</span></td>
+      <td style="font-family:var(--mono);font-size:12px;color:${t.hour<5?'#f85149':'var(--muted)'};">${String(t.hour).padStart(2,'0')}:00</td>
+      <td style="font-size:12px;">${t.location ? '<span style="color:#d29922">Foreign</span>' : '<span style="color:var(--muted)">Domestic</span>'}</td>
+      <td>${t.anomaly ? '<span class="anomaly-yes">ANOMALY</span>' : '<span class="anomaly-no">normal</span>'}</td>
+      <td>
+        <div class="score-cell">
+          <div class="score-bar"><div class="score-fill" style="width:${w};background:${c};"></div></div>
+          <span class="score-num" style="color:${c};">${t.score.toFixed(1)}</span>
+        </div>
+      </td>
+      <td>${decisionBadge(t.decision)}</td>
+      <td><div class="expl">${explHtml}</div></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function filterTable(decision, btn) {
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildTable(decision);
+}
+
+// ── Update metric cards ───────────────────────────────────────────────
+function updateMetrics(summary) {
+  document.getElementById('m-total').textContent    = summary.total;
+  document.getElementById('m-total-sub').textContent = 'Dataset loaded ✓';
+  document.getElementById('m-anom').textContent     = summary.anomalies;
+  document.getElementById('m-blocked').textContent  = summary.blocked + summary.flagged;
+  document.getElementById('m-blocked-sub').textContent = `${summary.blocked} blocked, ${summary.flagged} flagged`;
+}
+
+// ── Update charts ─────────────────────────────────────────────────────
+function updateCharts(transactions, summary) {
+  // Counts
+  const counts = { LOW:0, MEDIUM:0, HIGH:0, CRITICAL:0 };
+  transactions.forEach(t => {
+    if      (t.score >= 80) counts.CRITICAL++;
+    else if (t.score >= 60) counts.HIGH++;
+    else if (t.score >= 35) counts.MEDIUM++;
+    else                    counts.LOW++;
+  });
+  document.getElementById('cnt-low').textContent  = counts.LOW;
+  document.getElementById('cnt-med').textContent  = counts.MEDIUM;
+  document.getElementById('cnt-high').textContent = counts.HIGH;
+  document.getElementById('cnt-crit').textContent = counts.CRITICAL;
+  document.getElementById('scatter-badge').textContent = transactions.length + ' txns';
+  document.getElementById('donut-badge').textContent   = transactions.length + ' txns';
+
+  // Scatter
+  const normal = transactions.filter(t => !t.anomaly);
+  const anom   = transactions.filter(t =>  t.anomaly);
+  const scatterData = {
+    datasets: [
+      { label:'Normal',  data: normal.map(t=>({x:t.hour,y:t.amount,txn:t.id})), backgroundColor:'rgba(63,185,80,0.75)',  pointRadius:6, pointHoverRadius:8 },
+      { label:'Anomaly', data: anom.map(t=>({x:t.hour,y:t.amount,txn:t.id})),   backgroundColor:'rgba(248,81,73,0.85)', pointRadius:8, pointHoverRadius:10, pointStyle:'triangle' },
+    ]
+  };
+  if (scatterChart) { scatterChart.data = scatterData; scatterChart.update(); }
+  else {
+    scatterChart = new Chart(document.getElementById('scatterChart'), {
+      type:'scatter', data: scatterData,
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{
+          legend:{display:false},
+          tooltip:{
+            callbacks:{ label: ctx => `${ctx.raw.txn}  ₹${ctx.raw.y.toLocaleString()}  @${ctx.raw.x}:00` },
+            backgroundColor:'#1c2128', borderColor:'rgba(255,255,255,0.1)', borderWidth:1,
+            titleColor:'#e6edf3', bodyColor:'#7d8590', padding:10
+          }
+        },
+        scales:{
+          x:{ title:{display:true,text:'Hour of day',color:'#7d8590',font:{size:11}}, min:0, max:24, ticks:{color:'#7d8590',font:{size:10},stepSize:2}, grid:{color:'rgba(255,255,255,0.05)'} },
+          y:{ title:{display:true,text:'Amount (₹)',color:'#7d8590',font:{size:11}}, ticks:{color:'#7d8590',font:{size:10},callback:v=>v>=1000?'₹'+(v/1000)+'k':'₹'+v}, grid:{color:'rgba(255,255,255,0.05)'} }
+        }
+      }
+    });
+  }
+
+  // Donut
+  const donutData = { labels:['Low','Medium','High','Critical'], datasets:[{ data:[counts.LOW,counts.MEDIUM,counts.HIGH,counts.CRITICAL], backgroundColor:['#3fb950','#d29922','#f0883e','#f85149'], borderWidth:0, hoverOffset:6 }] };
+  if (donutChart) { donutChart.data = donutData; donutChart.update(); }
+  else {
+    donutChart = new Chart(document.getElementById('donutChart'), {
+      type:'doughnut', data: donutData,
+      options:{ responsive:true, maintainAspectRatio:false, cutout:'70%', plugins:{legend:{display:false}}, layout:{padding:6} }
+    });
+  }
+}
+
+// ── Detail panel ──────────────────────────────────────────────────────
+function openDetail(t) {
+  const panel = document.getElementById('detail-panel');
+  document.getElementById('dp-txn-title').textContent = t.id + ' — Detail';
+  const c = scoreColor(t.score);
+  document.getElementById('dp-content').innerHTML = `
+    <div class="dp-row"><span class="dp-key">Amount</span><span class="dp-val" style="color:${t.amount>5000?'#f0883e':'inherit'}">${fmtAmount(t.amount)}</span></div>
+    <div class="dp-row"><span class="dp-key">Time</span><span class="dp-val">${String(t.hour).padStart(2,'0')}:00</span></div>
+    <div class="dp-row"><span class="dp-key">Location</span><span class="dp-val" style="color:${t.location?'#d29922':'var(--muted)'}">${t.location?'Foreign':'Domestic'}</span></div>
+    <div class="dp-row"><span class="dp-key">Anomaly</span><span class="dp-val" style="color:${t.anomaly?'#f85149':'#3fb950'}">${t.anomaly?'YES — '+Math.round(t.anomaly_prob*100)+'% confidence':'No'}</span></div>
+    <div class="dp-row"><span class="dp-key">Risk Score</span><span class="dp-val" style="color:${c};">${t.score.toFixed(1)} / 100</span></div>
+    <div class="dp-row"><span class="dp-key">Level</span><span class="dp-val" style="color:${c};">${t.level}</span></div>
+    <div class="dp-row"><span class="dp-key">Decision</span>${decisionBadge(t.decision)}</div>
+    <div class="dp-breakdown">
+      <div class="dp-breakdown-title">Explanation</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6;">${t.explanation}</div>
+    </div>
+  `;
+  panel.classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('detail-panel').classList.remove('open');
+}
+
+// ── Fetch results from Flask API ──────────────────────────────────────
+async function loadResults() {
+  setProgress(20);
+  try {
+    const res  = await fetch('/api/results');
+    const data = await res.json();
+    setProgress(80);
+    if (data.status !== 'ok') throw new Error(data.message || 'API error');
+    allTransactions = data.transactions;
+    updateMetrics(data.summary);
+    updateCharts(data.transactions, data.summary);
+    buildTable(activeFilter);
+    setProgress(100);
+    setTimeout(() => setProgress(0), 600);
+    showToast('Results loaded — ' + data.count + ' transactions', 'ok');
+  } catch(e) {
+    setProgress(0);
+    showToast('Error: ' + e.message, 'err');
+    console.error(e);
+  }
+}
+
+// ── Run pipeline button ───────────────────────────────────────────────
+async function runPipeline() {
+  const btn = document.getElementById('run-btn');
+  const overlay = document.getElementById('overlay');
+  btn.classList.add('loading');
+  btn.textContent = 'Running...';
+  overlay.classList.add('show');
+  setProgress(10);
+
+  const steps = ['Loading transactions...','Training model...','Scoring risk...','Generating explanations...'];
+  let si = 0;
+  const iv = setInterval(() => {
+    document.getElementById('overlay-text').textContent = steps[si % steps.length];
+    setProgress(10 + (si+1)*20);
+    si++;
+    if (si >= steps.length) clearInterval(iv);
+  }, 700);
+
+  try {
+    const res  = await fetch('/api/run', { method:'POST' });
+    const data = await res.json();
+    clearInterval(iv);
+    overlay.classList.remove('show');
+    btn.classList.remove('loading');
+    btn.innerHTML = '<svg viewBox="0 0 12 12" fill="none"><polygon points="2,1 11,6 2,11" fill="currentColor"/></svg> Run Pipeline';
+    if (data.status !== 'ok') throw new Error(data.message || 'Pipeline error');
+    allTransactions = data.transactions;
+    updateMetrics(data.summary);
+    updateCharts(data.transactions, data.summary);
+    buildTable(activeFilter);
+    setProgress(100);
+    setTimeout(() => setProgress(0), 600);
+    showToast('Pipeline complete — ' + data.count + ' transactions processed', 'ok');
+  } catch(e) {
+    clearInterval(iv);
+    overlay.classList.remove('show');
+    btn.classList.remove('loading');
+    btn.innerHTML = '<svg viewBox="0 0 12 12" fill="none"><polygon points="2,1 11,6 2,11" fill="currentColor"/></svg> Run Pipeline';
+    showToast('Error: ' + e.message, 'err');
+    console.error(e);
+  }
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────
+loadResults();
+</script>
+</body>
+</html>

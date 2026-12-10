@@ -1,0 +1,125 @@
+txn_id,amount,time,merchant_type,location_flag,anomaly,anomaly_score,anomaly_prob,risk_score,level,decision,explanation
+TXN-001,100,10,retail,0,1,0.02494321624765239,0.37651240302566935,16.9,LOW,ALLOW,Normal behavior
+TXN-002,250,12,ecommerce,0,1,0.06254505256158732,0.2451235284799136,11.0,LOW,ALLOW,Normal behavior
+TXN-003,150,14,retail,0,1,0.07819528417630767,0.19043826521056428,8.6,LOW,ALLOW,Normal behavior
+TXN-004,5000,2,wire,1,-1,-0.04670245463861833,0.6268577315152298,61.2,HIGH,FLAG,Critical off-hours transaction (02:00) | Foreign/unusual location | ML anomaly detected (confidence 63%)
+TXN-005,120,11,retail,0,1,0.07685968643464208,0.19510512995244023,8.8,LOW,ALLOW,Normal behavior
+TXN-006,30000,1,wire,1,1,0.0,0.4636693461858077,77.9,HIGH,FLAG,"Very large amount (₹30,000) | Critical off-hours transaction (01:00) | Foreign/unusual location"
+TXN-007,800,9,atm,0,1,0.010876705984823043,0.425663804483543,19.1,LOW,ALLOW,Normal behavior
+TXN-008,7000,3,wire,1,1,0.05371947173371605,0.27596199930632037,57.4,MEDIUM,REVIEW,"High amount (₹7,000) | Critical off-hours transaction (03:00) | Foreign/unusual location"
+TXN-009,95,13,retail,0,-1,-0.0028009426880940547,0.47345644020917754,21.3,LOW,ALLOW,ML anomaly detected (confidence 47%)
+TXN-010,450,10,ecommerce,0,1,0.03750512268985584,0.33261840976932056,15.0,LOW,ALLOW,Normal behavior
+TXN-011,22000,2,wire,1,-1,-0.04464094326074952,0.6196543689576126,84.9,CRITICAL,BLOCK,"Very large amount (₹22,000) | Critical off-hours transaction (02:00) | Foreign/unusual location | ML anomaly detected (confidence 62%)"
+TXN-012,310,11,retail,0,1,0.09977654259177576,0.11502872321863122,5.2,LOW,ALLOW,Normal behavior
+TXN-001,100,10,retail,0,1,0.02494321624765239,0.37651240302566935,16.9,LOW,ALLOW,Normal behavior
+TXN-002,250,12,ecommerce,0,1,0.06254505256158732,0.2451235284799136,11.0,LOW,ALLOW,Normal behavior
+TXN-003,150,14,retail,0,1,0.07819528417630767,0.19043826521056428,8.6,LOW,ALLOW,Normal behavior
+TXN-004,5000,2,wire,1,-1,-0.04670245463861833,0.6268577315152298,61.2,HIGH,FLAG,Critical off-hours transaction (02:00) | Foreign/unusual location | ML anomaly detected (confidence 63%)
+TXN-005,120,11,retail,0,1,0.07685968643464208,0.19510512995244023,8.8,LOW,ALLOW,Normal behavior
+TXN-006,30000,1,wire,1,1,0.0,0.4636693461858077,77.9,HIGH,FLAG,"Very large amount (₹30,000) | Critical off-hours transaction (01:00) | Foreign/unusual location"
+TXN-007,800,9,atm,0,1,0.010876705984823043,0.425663804483543,19.1,LOW,ALLOW,Normal behavior
+TXN-008,7000,3,wire,1,1,0.05371947173371605,0.27596199930632037,57.4,MEDIUM,REVIEW,"High amount (₹7,000) | Critical off-hours transaction (03:00) | Foreign/unusual location"
+TXN-009,95,13,retail,0,-1,-0.0028009426880940547,0.47345644020917754,21.3,LOW,ALLOW,ML anomaly detected (confidence 47%)
+TXN-010,450,10,ecommerce,0,1,0.03750512268985584,0.33261840976932056,15.0,LOW,ALLOW,Normal behavior
+TXN-011,22000,2,wire,1,-1,-0.04464094326074952,0.6196543689576126,84.9,CRITICAL,BLOCK,"Very large amount (₹22,000) | Critical off-hours transaction (02:00) | Foreign/unusual location | ML anomaly detected (confidence 62%)"
+TXN-012,310,11,retail,0,1,0.09977654259177576,0.11502872321863122,5.2,LOW,ALLOW,Normal behavior
+TXN-013,130,12,retail,0,1,0.05961856984071745,0.25534928628233766,11.5,LOW,ALLOW,Normal behavior
+TXN-014,270,11,ecommerce,0,1,0.09329142150165537,0.137689126136456,6.2,LOW,ALLOW,Normal behavior
+TXN-015,6000,3,wire,1,-1,-0.09902137352829488,0.8096712466045922,81.4,CRITICAL,BLOCK,"High amount (₹6,000) | Critical off-hours transaction (03:00) | Foreign/unusual location | ML anomaly detected (confidence 81%)"
+TXN-016,180,10,retail,0,1,0.05348112358572943,0.2767948388158744,12.5,LOW,ALLOW,Normal behavior
+TXN-017,950,8,atm,0,-1,-0.007838270296947836,0.4910579424262457,22.1,LOW,ALLOW,ML anomaly detected (confidence 49%)
+TXN-018,40000,1,wire,1,-1,-0.15349105869571833,1.0,100.0,CRITICAL,BLOCK,"Very large amount (₹40,000) | Critical off-hours transaction (01:00) | Foreign/unusual location | ML anomaly detected (confidence 100%)"
+TXN-019,210,13,ecommerce,0,1,0.054076366653337704,0.2747149319708666,12.4,LOW,ALLOW,Normal behavior
+TXN-020,175,12,retail,0,1,0.11979337341717733,0.04508562649950498,2.0,LOW,ALLOW,Normal behavior
+TXN-021,7200,2,wire,1,1,0.013860446481250399,0.41523797574238386,63.7,HIGH,FLAG,"High amount (₹7,200) | Critical off-hours transaction (02:00) | Foreign/unusual location"
+TXN-022,340,11,retail,0,1,0.08281180104509905,0.17430716590339534,7.8,LOW,ALLOW,Normal behavior
+TXN-023,880,9,atm,0,1,0.04996781134835804,0.28907110471262765,13.0,LOW,ALLOW,Normal behavior
+TXN-024,25000,1,wire,1,-1,-0.06824288061454709,0.7021245962125957,88.6,CRITICAL,BLOCK,"Very large amount (₹25,000) | Critical off-hours transaction (01:00) | Foreign/unusual location | ML anomaly detected (confidence 70%)"
+TXN-025,140,14,retail,0,1,0.049338643923977465,0.2912695505305406,13.1,LOW,ALLOW,Normal behavior
+TXN-026,360,10,ecommerce,0,1,0.06484839409784277,0.23707515952217362,10.7,LOW,ALLOW,Normal behavior
+TXN-027,6700,3,wire,1,-1,-0.003294584026524716,0.4751813288381307,66.4,HIGH,FLAG,"High amount (₹6,700) | Critical off-hours transaction (03:00) | Foreign/unusual location | ML anomaly detected (confidence 48%)"
+TXN-028,155,12,retail,0,1,0.10441437467251191,0.09882314399285552,4.5,LOW,ALLOW,Normal behavior
+TXN-029,920,7,atm,0,-1,-0.012954455281419919,0.5089349892136805,22.9,LOW,ALLOW,ML anomaly detected (confidence 51%)
+TXN-030,31000,2,wire,1,-1,-0.03177230197222902,0.5746885784117621,82.9,CRITICAL,BLOCK,"Very large amount (₹31,000) | Critical off-hours transaction (02:00) | Foreign/unusual location | ML anomaly detected (confidence 57%)"
+TXN-031,200,11,ecommerce,0,1,0.11697776594287856,0.054923962428690354,2.5,LOW,ALLOW,Normal behavior
+TXN-032,165,13,retail,0,1,0.05642696955783155,0.26650142166389856,12.0,LOW,ALLOW,Normal behavior
+TXN-033,7800,2,wire,1,1,0.047527889726721284,0.2975967137592237,58.4,MEDIUM,REVIEW,"High amount (₹7,800) | Critical off-hours transaction (02:00) | Foreign/unusual location"
+TXN-034,290,10,retail,0,1,0.09441309645923573,0.13376975344805286,6.0,LOW,ALLOW,Normal behavior
+TXN-035,870,8,atm,0,1,0.03818295795326321,0.33024990809182364,14.9,LOW,ALLOW,Normal behavior
+TXN-036,28000,1,wire,1,1,0.013434724979347057,0.41672553790658273,75.8,HIGH,FLAG,"Very large amount (₹28,000) | Critical off-hours transaction (01:00) | Foreign/unusual location"
+TXN-037,145,14,retail,0,1,0.06327324231891412,0.24257907740917006,10.9,LOW,ALLOW,Normal behavior
+TXN-038,390,11,ecommerce,0,1,0.07750417259167858,0.19285315719966378,8.7,LOW,ALLOW,Normal behavior
+TXN-039,6900,3,wire,1,1,0.058565898679283634,0.2590275449187731,56.7,MEDIUM,REVIEW,"High amount (₹6,900) | Critical off-hours transaction (03:00) | Foreign/unusual location"
+TXN-040,170,12,retail,0,1,0.12585272912252732,0.02391293908202108,1.1,LOW,ALLOW,Normal behavior
+TXN-041,910,9,atm,0,1,0.037703357323759845,0.3319257354747148,14.9,LOW,ALLOW,Normal behavior
+TXN-042,35000,1,wire,1,-1,-0.0066783398362513235,0.48700489681140224,78.9,HIGH,FLAG,"Very large amount (₹35,000) | Critical off-hours transaction (01:00) | Foreign/unusual location | ML anomaly detected (confidence 49%)"
+TXN-043,260,13,ecommerce,0,1,0.04844353467811491,0.2943972540668116,13.2,LOW,ALLOW,Normal behavior
+TXN-044,185,11,retail,0,1,0.13269630924197834,3.4942143622984645e-09,0.0,LOW,ALLOW,Normal behavior
+TXN-045,7400,2,wire,1,1,0.04967901965066179,0.29008020479544483,58.0,MEDIUM,REVIEW,"High amount (₹7,400) | Critical off-hours transaction (02:00) | Foreign/unusual location"
+TXN-046,320,10,retail,0,1,0.10507339597634613,0.09652038232213445,4.3,LOW,ALLOW,Normal behavior
+TXN-047,860,7,atm,0,-1,-0.02847750999409948,0.5631758691319657,25.3,LOW,ALLOW,ML anomaly detected (confidence 56%)
+TXN-048,27000,2,wire,1,-1,-0.055005100374070914,0.6558689550582929,86.5,CRITICAL,BLOCK,"Very large amount (₹27,000) | Critical off-hours transaction (02:00) | Foreign/unusual location | ML anomaly detected (confidence 66%)"
+TXN-049,135,14,retail,0,-1,-0.0029118187830228237,0.4738438650467597,21.3,LOW,ALLOW,ML anomaly detected (confidence 47%)
+TXN-050,410,11,ecommerce,0,1,0.08891489364589061,0.15298165239996675,6.9,LOW,ALLOW,Normal behavior
+TXN-051,6800,3,wire,1,1,0.04560456573288918,0.3043172199820222,58.7,MEDIUM,REVIEW,"High amount (₹6,800) | Critical off-hours transaction (03:00) | Foreign/unusual location"
+TXN-052,160,12,retail,0,1,0.11830661422405486,0.05028068174824363,2.3,LOW,ALLOW,Normal behavior
+TXN-053,940,8,atm,0,1,0.013775314484283485,0.4155354451844593,18.7,LOW,ALLOW,Normal behavior
+TXN-054,36000,1,wire,1,-1,-0.03019311194410601,0.5691705500166416,82.6,CRITICAL,BLOCK,"Very large amount (₹36,000) | Critical off-hours transaction (01:00) | Foreign/unusual location | ML anomaly detected (confidence 57%)"
+TXN-055,230,13,ecommerce,0,1,0.0729737148512346,0.20868354746901996,9.4,LOW,ALLOW,Normal behavior
+TXN-056,175,11,retail,0,1,0.13036169062674924,0.008157661268891947,0.4,LOW,ALLOW,Normal behavior
+TXN-057,7900,2,wire,1,1,0.03562303474580086,0.3391948283968831,60.3,HIGH,FLAG,"High amount (₹7,900) | Critical off-hours transaction (02:00) | Foreign/unusual location"
+TXN-058,300,10,retail,0,1,0.10595192385053825,0.09345061765204032,4.2,LOW,ALLOW,Normal behavior
+TXN-059,890,9,atm,0,1,0.05104490087201463,0.2853075230854767,12.8,LOW,ALLOW,Normal behavior
+TXN-060,26000,1,wire,1,-1,-0.0035535768173488025,0.47608630515412065,78.4,HIGH,FLAG,"Very large amount (₹26,000) | Critical off-hours transaction (01:00) | Foreign/unusual location | ML anomaly detected (confidence 48%)"
+TXN-061,150,14,retail,0,1,0.07819528417630767,0.19043826521056428,8.6,LOW,ALLOW,Normal behavior
+TXN-062,420,11,ecommerce,0,1,0.08581694078233715,0.16380656362876345,7.4,LOW,ALLOW,Normal behavior
+TXN-063,7100,3,wire,1,1,0.04036870419251515,0.3226124423037099,59.5,MEDIUM,REVIEW,"High amount (₹7,100) | Critical off-hours transaction (03:00) | Foreign/unusual location"
+TXN-064,180,12,retail,0,1,0.11582288439914612,0.058959366045625905,2.6,LOW,ALLOW,Normal behavior
+TXN-065,930,7,atm,0,-1,-0.006075284514353685,0.48489769227566004,21.8,LOW,ALLOW,ML anomaly detected (confidence 48%)
+TXN-066,34000,2,wire,1,-1,-0.05773094159612391,0.6653936284642894,86.9,CRITICAL,BLOCK,"Very large amount (₹34,000) | Critical off-hours transaction (02:00) | Foreign/unusual location | ML anomaly detected (confidence 67%)"
+TXN-067,240,13,ecommerce,0,1,0.06766657522644987,0.227227830693274,10.2,LOW,ALLOW,Normal behavior
+TXN-068,190,11,retail,0,1,0.12557280444806684,0.024891055885357116,1.1,LOW,ALLOW,Normal behavior
+TXN-069,7600,2,wire,1,1,0.03826013073118428,0.32998024986683794,59.9,MEDIUM,REVIEW,"High amount (₹7,600) | Critical off-hours transaction (02:00) | Foreign/unusual location"
+TXN-070,310,10,retail,0,1,0.10526130580565313,0.09586378510750371,4.3,LOW,ALLOW,Normal behavior
+TXN-071,850,8,atm,0,1,0.011144644727172137,0.4247275690957142,19.1,LOW,ALLOW,Normal behavior
+TXN-072,29000,1,wire,1,-1,-0.014297395777739808,0.5136275111139474,80.1,CRITICAL,BLOCK,"Very large amount (₹29,000) | Critical off-hours transaction (01:00) | Foreign/unusual location | ML anomaly detected (confidence 51%)"
+TXN-073,140,14,retail,0,1,0.049338643923977465,0.2912695505305406,13.1,LOW,ALLOW,Normal behavior
+TXN-074,430,11,ecommerce,0,1,0.06903582427367821,0.22244338107793682,10.0,LOW,ALLOW,Normal behavior
+TXN-075,7200,3,wire,1,-1,-0.021450740378629818,0.5386228301856542,69.2,HIGH,FLAG,"High amount (₹7,200) | Critical off-hours transaction (03:00) | Foreign/unusual location | ML anomaly detected (confidence 54%)"
+TXN-076,165,12,retail,0,1,0.12148187950190625,0.03918562437503492,1.8,LOW,ALLOW,Normal behavior
+TXN-077,920,9,atm,0,1,0.017983315761657903,0.40083178690284404,18.0,LOW,ALLOW,Normal behavior
+TXN-078,37000,1,wire,1,-1,-0.06029774938057042,0.674362604956768,87.3,CRITICAL,BLOCK,"Very large amount (₹37,000) | Critical off-hours transaction (01:00) | Foreign/unusual location | ML anomaly detected (confidence 67%)"
+TXN-079,250,13,ecommerce,0,1,0.05950350014427935,0.25575136446232594,11.5,LOW,ALLOW,Normal behavior
+TXN-080,180,11,retail,0,1,0.13195714149723364,0.002582814005693046,0.1,LOW,ALLOW,Normal behavior
+TXN-081,7800,2,wire,1,1,0.047527889726721284,0.2975967137592237,58.4,MEDIUM,REVIEW,"High amount (₹7,800) | Critical off-hours transaction (02:00) | Foreign/unusual location"
+TXN-082,330,10,retail,0,1,0.09521295271243574,0.13097488428185244,5.9,LOW,ALLOW,Normal behavior
+TXN-083,870,7,atm,0,-1,-0.018227767065551848,0.5273610707130354,23.7,LOW,ALLOW,ML anomaly detected (confidence 53%)
+TXN-084,30000,2,wire,1,-1,-0.02423017387892601,0.5483347664972155,81.7,CRITICAL,BLOCK,"Very large amount (₹30,000) | Critical off-hours transaction (02:00) | Foreign/unusual location | ML anomaly detected (confidence 55%)"
+TXN-085,155,14,retail,0,1,0.018409124412243072,0.399343920222474,18.0,LOW,ALLOW,Normal behavior
+TXN-086,440,11,ecommerce,0,1,0.04866446628986987,0.29362527166739605,13.2,LOW,ALLOW,Normal behavior
+TXN-087,6900,3,wire,1,1,0.058565898679283634,0.2590275449187731,56.7,MEDIUM,REVIEW,"High amount (₹6,900) | Critical off-hours transaction (03:00) | Foreign/unusual location"
+TXN-088,170,12,retail,0,1,0.12585272912252732,0.02391293908202108,1.1,LOW,ALLOW,Normal behavior
+TXN-089,910,8,atm,0,1,0.030311433863288384,0.35775470021173184,16.1,LOW,ALLOW,Normal behavior
+TXN-090,35000,1,wire,1,-1,-0.0066783398362513235,0.48700489681140224,78.9,HIGH,FLAG,"Very large amount (₹35,000) | Critical off-hours transaction (01:00) | Foreign/unusual location | ML anomaly detected (confidence 49%)"
+TXN-091,260,13,ecommerce,0,1,0.04844353467811491,0.2943972540668116,13.2,LOW,ALLOW,Normal behavior
+TXN-092,185,11,retail,0,1,0.13269630924197834,3.4942143622984645e-09,0.0,LOW,ALLOW,Normal behavior
+TXN-093,7400,2,wire,1,1,0.04967901965066179,0.29008020479544483,58.0,MEDIUM,REVIEW,"High amount (₹7,400) | Critical off-hours transaction (02:00) | Foreign/unusual location"
+TXN-094,320,10,retail,0,1,0.10507339597634613,0.09652038232213445,4.3,LOW,ALLOW,Normal behavior
+TXN-095,860,9,atm,0,1,0.036274074784624855,0.336919954976576,15.2,LOW,ALLOW,Normal behavior
+TXN-096,28000,1,wire,1,1,0.013434724979347057,0.41672553790658273,75.8,HIGH,FLAG,"Very large amount (₹28,000) | Critical off-hours transaction (01:00) | Foreign/unusual location"
+TXN-097,145,14,retail,0,1,0.06327324231891412,0.24257907740917006,10.9,LOW,ALLOW,Normal behavior
+TXN-098,410,11,ecommerce,0,1,0.08891489364589061,0.15298165239996675,6.9,LOW,ALLOW,Normal behavior
+TXN-099,6800,3,wire,1,1,0.04560456573288918,0.3043172199820222,58.7,MEDIUM,REVIEW,"High amount (₹6,800) | Critical off-hours transaction (03:00) | Foreign/unusual location"
+TXN-100,160,12,retail,0,1,0.11830661422405486,0.05028068174824363,2.3,LOW,ALLOW,Normal behavior
+TXN-101,940,7,atm,0,-1,-0.02693975704974061,0.5578026307879155,25.1,LOW,ALLOW,ML anomaly detected (confidence 56%)
+TXN-102,36000,2,wire,1,-1,-0.08083270185093361,0.746116129742251,90.6,CRITICAL,BLOCK,"Very large amount (₹36,000) | Critical off-hours transaction (02:00) | Foreign/unusual location | ML anomaly detected (confidence 75%)"
+TXN-103,230,13,ecommerce,0,1,0.0729737148512346,0.20868354746901996,9.4,LOW,ALLOW,Normal behavior
+TXN-104,175,11,retail,0,1,0.13036169062674924,0.008157661268891947,0.4,LOW,ALLOW,Normal behavior
+TXN-105,7900,2,wire,1,1,0.03562303474580086,0.3391948283968831,60.3,HIGH,FLAG,"High amount (₹7,900) | Critical off-hours transaction (02:00) | Foreign/unusual location"
+TXN-106,300,10,retail,0,1,0.10595192385053825,0.09345061765204032,4.2,LOW,ALLOW,Normal behavior
+TXN-107,890,8,atm,0,1,0.0406937578269394,0.3214766352426547,14.5,LOW,ALLOW,Normal behavior
+TXN-108,26000,1,wire,1,-1,-0.0035535768173488025,0.47608630515412065,78.4,HIGH,FLAG,"Very large amount (₹26,000) | Critical off-hours transaction (01:00) | Foreign/unusual location | ML anomaly detected (confidence 48%)"
+TXN-109,150,14,retail,0,1,0.07819528417630767,0.19043826521056428,8.6,LOW,ALLOW,Normal behavior
+TXN-110,420,11,ecommerce,0,1,0.08581694078233715,0.16380656362876345,7.4,LOW,ALLOW,Normal behavior
+TXN-111,7100,3,wire,1,1,0.04036870419251515,0.3226124423037099,59.5,MEDIUM,REVIEW,"High amount (₹7,100) | Critical off-hours transaction (03:00) | Foreign/unusual location"
+TXN-112,180,12,retail,0,1,0.11582288439914612,0.058959366045625905,2.6,LOW,ALLOW,Normal behavior
